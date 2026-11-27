@@ -1,0 +1,2244 @@
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import {
+  MessageCircle, X, Calendar as CalendarIcon, Clock, MapPin, User,
+  Phone, Mail, CheckCircle2, ChevronRight, ChevronLeft, Send,
+  ShieldCheck, Sparkles, Award, Users, Building2, AlertTriangle,
+  ExternalLink, RefreshCw, Edit3, Trash2, Info, HeartPulse,
+  Stethoscope, Globe, HelpCircle, FileText, ArrowRight, Check
+} from 'lucide-react';
+
+/**
+ * ============================================================================
+ * CITY DENTAL CENTRE - PRODUCTION KNOWLEDGE BASE & CONFIGURATION
+ * ============================================================================
+ * Note for Production Go-Live:
+ * 1. Replace `CLINIC_BRANCHES` schedules/addresses with final verified branch list.
+ * 2. Connect `BookingService` methods to live Clinic PMS / Google Calendar / CRM API.
+ * 3. Configure WhatsApp Business API & Email webhook endpoints for automated notifications.
+ */
+
+const CLINIC_INFO = {
+  name: "City Dental Centre",
+  website: "https://www.citydentalcentre.co/",
+  phone: "+91-9654440140",
+  phoneHref: "tel:+919654440140",
+  email: "dranuragahuja@gmail.com",
+  experience: "20+ Years of Experience",
+  happySmiles: "22,800+ Happy Smiles",
+  tagline: "Comprehensive, Comfort-First Dental Care Across Delhi NCR"
+};
+
+const DENTAL_SERVICES = [
+  {
+    id: "implants",
+    name: "Dental Implants",
+    category: "Restorative",
+    shortDesc: "Permanent, natural-looking tooth replacements anchored securely to replace missing teeth.",
+    details: "Dental implants involve placing a biocompatible titanium post into the jawbone to support a custom-made crown. They look, feel, and function like natural teeth without affecting adjacent healthy teeth. A clinical evaluation and 3D scan are needed to assess bone suitability.",
+    specialists: ["dr_rasleen", "dr_anurag"]
+  },
+  {
+    id: "fillings",
+    name: "Dental Fillings",
+    category: "General",
+    shortDesc: "Tooth-colored composite restorations to repair cavities and minor tooth damage.",
+    details: "Dental fillings restore teeth affected by decay or minor fractures using durable, tooth-colored composite resin that blends naturally with your smile and helps prevent further decay.",
+    specialists: ["dr_anurag", "dr_rasleen"]
+  },
+  {
+    id: "rct",
+    name: "Root Canal Treatment (RCT)",
+    category: "Endodontics",
+    shortDesc: "Gentle treatment to save an infected or severely decayed natural tooth.",
+    details: "Root Canal Treatment removes infected or inflamed pulp from inside the tooth, cleans and disinfects the root canals, and seals the tooth—often followed by a protective crown—to relieve discomfort and preserve your natural tooth.",
+    specialists: ["dr_anurag", "dr_rasleen"]
+  },
+  {
+    id: "crowns_bridges",
+    name: "Dental Crowns and Bridges",
+    category: "Prosthodontics",
+    shortDesc: "Custom prosthetic caps and bridges to strengthen damaged teeth or span gaps.",
+    details: "Dental crowns cover and protect weakened or root-canal-treated teeth, while bridges replace one or more missing teeth by anchoring onto neighboring teeth or implants. Crafted for natural aesthetics and comfortable bite alignment.",
+    specialists: ["dr_anurag", "dr_rasleen"]
+  },
+  {
+    id: "oral_surgery",
+    name: "Oral Surgery",
+    category: "Surgical",
+    shortDesc: "Safe wisdom tooth removals, extractions, and minor surgical dental procedures.",
+    details: "Oral surgery covers procedures such as impacted wisdom tooth removal, complex extractions, and pre-prosthetic surgical care performed under local anesthesia with strict sterilization protocols.",
+    specialists: ["dr_anurag", "dr_rasleen"]
+  },
+  {
+    id: "scaling_cleaning",
+    name: "Teeth Scaling and Cleaning",
+    category: "Preventive",
+    shortDesc: "Professional ultrasonic plaque, tartar, and stain removal for healthier gums.",
+    details: "Professional scaling and polishing gently removes hardened tartar (calculus) and surface stains above and below the gumline that regular brushing cannot reach, helping prevent gum inflammation and bad breath.",
+    specialists: ["dr_anurag", "dr_rasleen"]
+  },
+  {
+    id: "cosmetic",
+    name: "Cosmetic Dentistry",
+    category: "Aesthetics",
+    shortDesc: "Smile makeovers, veneers, teeth whitening, and aesthetic tooth reshaping.",
+    details: "Cosmetic dentistry enhances the appearance of your smile through tailored options such as porcelain veneers, professional teeth whitening, bonding, and smile design after evaluating your oral health.",
+    specialists: ["dr_anurag", "dr_rasleen"]
+  },
+  {
+    id: "kids",
+    name: "Kids Dentistry",
+    category: "Pediatric",
+    shortDesc: "Gentle, child-friendly checkups, fluoride care, sealants, and cavity prevention.",
+    details: "Pediatric dental care focuses on building positive dental habits early through gentle checkups, preventive fluoride treatments, pit-and-fissure sealants, and cavity management in a calm environment.",
+    specialists: ["dr_rasleen", "dr_anurag"]
+  },
+  {
+    id: "dental_tourism",
+    name: "Dental Tourism",
+    category: "International",
+    shortDesc: "Coordinated, high-precision dental treatment plans for NRI & international visitors.",
+    details: "Our Dental Tourism program helps international and NRI patients plan multi-step treatments—such as implants, full-mouth rehabilitation, and crowns—with advance scheduling and clear timelines during their visit to Delhi NCR.",
+    specialists: ["dr_anurag", "dr_rasleen"]
+  },
+  {
+    id: "complete_dentures",
+    name: "Complete Dentures",
+    category: "Prosthodontics",
+    shortDesc: "Custom-fitted full arch removable or implant-supported dentures.",
+    details: "Complete dentures restore chewing function, speech clarity, and facial support for patients missing all upper or lower teeth. Options include conventional custom dentures and implant-retained overdentures.",
+    specialists: ["dr_anurag", "dr_rasleen"]
+  },
+  {
+    id: "braces",
+    name: "Dental Braces",
+    category: "Orthodontics",
+    shortDesc: "Teeth straightening and bite alignment solutions for teens and adults.",
+    details: "Orthodontic treatment gradually aligns crowded, spaced, or misaligned teeth using metal braces, ceramic braces, or clear aligners to improve both bite function and smile aesthetics.",
+    specialists: ["dr_anurag", "dr_rasleen"]
+  },
+  {
+    id: "gum_treatment",
+    name: "Gum Treatment",
+    category: "Periodontics",
+    shortDesc: "Targeted care for bleeding gums, gingivitis, and periodontal health.",
+    details: "Gum treatment addresses bleeding, swollen, or receding gums through deep cleaning (root planing) and personalized periodontal maintenance to protect the supporting bone around your teeth.",
+    specialists: ["dr_anurag", "dr_rasleen"]
+  }
+];
+
+const CLINIC_BRANCHES = [
+  {
+    id: "noida_61",
+    name: "Sector 61, Noida",
+    city: "Noida",
+    address: "Sector 61, Noida, Uttar Pradesh (Near Metro Station — confirm exact suite on call)",
+    timings: "Mon–Sun: 10:00 AM – 8:00 PM",
+    mapUrl: "https://www.google.com/maps/search/?api=1&query=City+Dental+Centre+Sector+61+Noida",
+    doctors: ["dr_anurag", "dr_rasleen"],
+    verifiedNote: "Primary Noida Hub"
+  },
+  {
+    id: "noida_110",
+    name: "Sector 110, Noida",
+    city: "Noida",
+    address: "Sector 110 Market Area, Noida, Uttar Pradesh",
+    timings: "Mon–Sun: 10:30 AM – 8:00 PM",
+    mapUrl: "https://www.google.com/maps/search/?api=1&query=City+Dental+Centre+Sector+110+Noida",
+    doctors: ["dr_anurag", "dr_rasleen"],
+    verifiedNote: "South Noida Branch"
+  },
+  {
+    id: "noida_36",
+    name: "Sector 36, Noida",
+    city: "Noida",
+    address: "Sector 36, Noida, Uttar Pradesh",
+    timings: "Mon–Sat: 10:00 AM – 7:30 PM",
+    mapUrl: "https://www.google.com/maps/search/?api=1&query=City+Dental+Centre+Sector+36+Noida",
+    doctors: ["dr_anurag"],
+    verifiedNote: "Central Noida Branch"
+  },
+  {
+    id: "noida_49",
+    name: "Sector 49, Noida",
+    city: "Noida",
+    address: "Sector 49, Barola / Main Road, Noida, Uttar Pradesh",
+    timings: "Mon–Sat: 10:30 AM – 7:30 PM",
+    mapUrl: "https://www.google.com/maps/search/?api=1&query=City+Dental+Centre+Sector+49+Noida",
+    doctors: ["dr_rasleen"],
+    verifiedNote: "Noida Branch"
+  },
+  {
+    id: "ghaziabad_cr",
+    name: "Crossing Republik, Ghaziabad",
+    city: "Ghaziabad",
+    address: "Crossing Republik Township, Ghaziabad, Uttar Pradesh",
+    timings: "Mon–Sun: 10:30 AM – 8:00 PM",
+    mapUrl: "https://www.google.com/maps/search/?api=1&query=City+Dental+Centre+Crossing+Republik+Ghaziabad",
+    doctors: ["dr_anurag", "dr_rasleen"],
+    verifiedNote: "Ghaziabad Branch"
+  },
+  {
+    id: "delhi_mv1",
+    name: "Mayur Vihar Phase 1, New Delhi",
+    city: "New Delhi",
+    address: "Mayur Vihar Phase 1, East Delhi, New Delhi",
+    timings: "Mon–Sat: 10:30 AM – 8:00 PM",
+    mapUrl: "https://www.google.com/maps/search/?api=1&query=City+Dental+Centre+Mayur+Vihar+Phase+1+New+Delhi",
+    doctors: ["dr_anurag", "dr_rasleen"],
+    verifiedNote: "East Delhi Branch"
+  }
+];
+
+const DENTISTS = [
+  {
+    id: "dr_anurag",
+    name: "Dr. Anurag Ahuja",
+    qualifications: "BDS, MDS – Prosthodontist & Crown & Bridge Specialist",
+    role: "Prosthodontist, Dentist & Dental Surgeon",
+    experience: "19 Years Overall Experience",
+    bio: "Specializes in complex crown & bridge rehabilitation, complete dentures, full-mouth restoration, and patient-centered dental surgery.",
+    branches: ["noida_61", "noida_110", "noida_36", "ghaziabad_cr", "delhi_mv1"]
+  },
+  {
+    id: "dr_rasleen",
+    name: "Dr. Rasleen Ahuja",
+    qualifications: "MDS – Prosthodontics",
+    role: "Prosthodontist & Implantologist",
+    experience: "10 Years Overall Experience",
+    bio: "Focuses on modern dental implantology, precision prosthodontics, smile aesthetics, and gentle preventive & family dental care.",
+    branches: ["noida_61", "noida_110", "noida_49", "ghaziabad_cr", "delhi_mv1"]
+  }
+];
+
+const MEMBERSHIP_PLANS = [
+  {
+    id: "individual",
+    name: "Individual Plan",
+    price: "₹1,499/year",
+    audience: "1 Adult Member",
+    benefits: [
+      "Free dental consultations throughout the year",
+      "Free digital X-rays",
+      "One (1) free teeth scaling & cleaning session",
+      "₹1,500 discount on dental implants or braces"
+    ]
+  },
+  {
+    id: "family",
+    name: "Family Plan",
+    price: "₹1,999/year",
+    audience: "4 Members (2 Adults + 2 Children under 18)",
+    benefits: [
+      "Free dental consultations for all 4 members",
+      "Free digital X-rays",
+      "One (1) free teeth scaling & cleaning session",
+      "Applicable procedure discounts across family visits"
+    ]
+  },
+  {
+    id: "senior",
+    name: "Senior Citizen Plan",
+    price: "₹1,999/year",
+    audience: "Senior Citizens",
+    benefits: [
+      "Free dental consultations",
+      "Free digital X-rays",
+      "One (1) free teeth scaling & cleaning session",
+      "₹1,500 discount on dental implants and complete removable dentures"
+    ]
+  }
+];
+
+/**
+ * ============================================================================
+ * BACKEND-READY SCHEDULING & BOOKING ENGINE (With Live Slot Ledger)
+ * ============================================================================
+ * Simulates a real branch- & doctor-aware appointment ledger with duplicate
+ * prevention, real slot locking, and reschedule/cancellation lookup.
+ * In production, swap these async methods with fetch() calls to your Clinic PMS
+ * or Google Calendar webhook endpoint.
+ */
+const INITIAL_EXISTING_BOOKINGS = [
+  {
+    refId: "CDC-2026-8412",
+    patientName: "Rahul Sharma",
+    phone: "9811223344",
+    email: "rahul.sharma@example.com",
+    ageGroup: "31–45",
+    patientType: "Existing Patient",
+    concern: "Dental Implants",
+    branchId: "noida_61",
+    branchName: "Sector 61, Noida",
+    doctorId: "dr_rasleen",
+    doctorName: "Dr. Rasleen Ahuja",
+    date: new Date(Date.now() + 86400000).toISOString().split('T')[0],
+    time: "11:00 AM",
+    notes: "Follow-up scan review",
+    status: "Confirmed",
+    createdAt: new Date().toISOString()
+  }
+];
+
+// Deterministic slot generator reflecting actual clinic shift schedules & booked slots
+function getAvailableSlotsForBranchDoctorDate(branchId, doctorId, dateStr, existingBookings) {
+  if (!branchId || !dateStr) return [];
+  const dateObj = new Date(dateStr + "T00:00:00");
+  const dayOfWeek = dateObj.getDay(); // 0 = Sun
+
+  // Sector 36, Sector 49 & Mayur Vihar are closed on Sundays per branch timings
+  if (dayOfWeek === 0 && ["noida_36", "noida_49", "delhi_mv1"].includes(branchId)) {
+    return [];
+  }
+
+  // Morning & Evening clinical windows
+  const baseSlots = [
+    "10:30 AM", "11:00 AM", "11:30 AM", "12:00 PM", "12:30 PM",
+    "04:30 PM", "05:00 PM", "05:30 PM", "06:00 PM", "06:30 PM", "07:00 PM"
+  ];
+
+  // Doctor rotation availability by day parity so availability feels authentic
+  const dateNum = dateObj.getDate();
+  let doctorFilteredSlots = baseSlots;
+  if (doctorId === "dr_anurag") {
+    doctorFilteredSlots = dateNum % 2 === 0
+      ? ["10:30 AM", "11:00 AM", "11:30 AM", "12:00 PM", "05:00 PM", "05:30 PM", "06:00 PM"]
+      : ["11:00 AM", "11:30 AM", "12:30 PM", "04:30 PM", "05:00 PM", "06:30 PM", "07:00 PM"];
+  } else if (doctorId === "dr_rasleen") {
+    doctorFilteredSlots = dateNum % 2 === 0
+      ? ["11:00 AM", "12:00 PM", "12:30 PM", "04:30 PM", "05:30 PM", "06:30 PM"]
+      : ["10:30 AM", "11:30 AM", "12:00 PM", "05:00 PM", "06:00 PM", "07:00 PM"];
+  }
+
+  // Filter out past slots if date is today
+  const now = new Date();
+  const todayStr = now.toISOString().split('T')[0];
+
+  return doctorFilteredSlots.map((timeLabel) => {
+    const isBooked = existingBookings.some(
+      (b) =>
+        b.status !== "Cancelled" &&
+        b.branchId === branchId &&
+        b.date === dateStr &&
+        b.time === timeLabel &&
+        (doctorId === "no_preference" || b.doctorId === doctorId || b.doctorId === "no_preference")
+    );
+
+    let isPast = false;
+    if (dateStr === todayStr) {
+      const [timePart, meridiem] = timeLabel.split(" ");
+      let [hours, mins] = timePart.split(":").map(Number);
+      if (meridiem === "PM" && hours !== 12) hours += 12;
+      if (meridiem === "AM" && hours === 12) hours = 0;
+      const slotMinutes = hours * 60 + mins;
+      const nowMinutes = now.getHours() * 60 + now.getMinutes() + 30; // 30-min buffer
+      if (slotMinutes <= nowMinutes) isPast = true;
+    }
+
+    return {
+      time: timeLabel,
+      available: !isBooked && !isPast,
+      reason: isPast ? "Passed" : isBooked ? "Booked" : "Available"
+    };
+  });
+}
+
+/**
+ * ============================================================================
+ * URGENT RED-FLAG & LANGUAGE DETECTION HELPERS
+ * ============================================================================
+ */
+function detectEmergencyRedFlags(text) {
+  const lower = text.toLowerCase();
+  const redFlagPatterns = [
+    /trouble breathing|can't breathe|cannot breathe|difficulty breathing|saans/,
+    /trouble swallowing|can't swallow|cannot swallow|nigalne/,
+    /uncontrolled bleeding|won't stop bleeding|heavy bleeding|khoon nahi ruk/,
+    /severe facial trauma|jaw broken|broken jaw|accident|facial swelling.*throat|eye swelling/
+  ];
+  return redFlagPatterns.some((rx) => rx.test(lower));
+}
+
+function detectHinglish(text) {
+  const lower = text.toLowerCase();
+  const hindiTokens = [
+    "daant", "dant", "dard", "hai", "hain", "mera", "mere", "mujhe",
+    "kya", "kaise", "kab", "kahan", "kitna", "ilaaj", "ilaj", "sujan",
+    "khoon", "masoode", "masude", "safai", "bacche", "bachon", "doctor sahab",
+    "appointment chahiye", "dikhaana", "dikhana", "takleef"
+  ];
+  return hindiTokens.some((token) => new RegExp(`\\b${token}\\b`, "i").test(lower));
+}
+
+/**
+ * ============================================================================
+ * GEMINI AI CONVERSATIONAL ENGINE (Grounded in City Dental Centre Knowledge)
+ * ============================================================================
+ */
+async function callGeminiAssistant(userMessage, chatHistory, currentContext) {
+  const apiKey = ""; // Injected at runtime in Canvas environment
+  const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+  const systemInstruction = `
+You are the official AI Dental Assistant for City Dental Centre (Website: https://www.citydentalcentre.co/).
+Contact: +91-9654440140 | Email: dranuragahuja@gmail.com.
+Clinic Highlights: 20+ years of experience, 22,800+ happy smiles, experienced specialists, modern dental infrastructure, comfort-first approach.
+
+AVAILABLE SERVICES (Explain clearly in patient-friendly terms, never diagnose or guarantee outcomes, always recommend a consultation):
+1. Dental Implants
+2. Dental Fillings
+3. Root Canal Treatment (RCT)
+4. Dental Crowns and Bridges
+5. Oral Surgery
+6. Teeth Scaling and Cleaning
+7. Cosmetic Dentistry
+8. Kids Dentistry
+9. Dental Tourism
+10. Complete Dentures
+11. Dental Braces
+12. Gum Treatment
+
+CLINIC LOCATIONS (Mention operational status should be confirmed with the clinic team if asked):
+- Sector 61, Noida
+- Sector 110, Noida
+- Sector 36, Noida
+- Sector 49, Noida
+- Crossing Republik, Ghaziabad
+- Mayur Vihar Phase 1, New Delhi
+
+DENTAL SPECIALISTS:
+- Dr. Anurag Ahuja: BDS, MDS – Prosthodontist and Crown & Bridge specialist, Dentist & Dental Surgeon (19 years overall experience).
+- Dr. Rasleen Ahuja: MDS – Prosthodontics, Prosthodontist and Implantologist (10 years overall experience).
+
+MEMBERSHIP PLANS (Always mention terms & eligibility should be verified with clinic staff before purchase):
+- Individual Plan – ₹1,499/year: Free consultations, Free digital X-rays, One free scaling, ₹1,500 discount on implants/braces.
+- Family Plan – ₹1,999/year: Benefits for 4 members (2 adults + 2 children under 18), Free consultations, Free digital X-rays, One free scaling, Applicable procedure discounts.
+- Senior Citizen Plan – ₹1,999/year: Free consultations, Free digital X-rays, One free scaling, ₹1,500 discount on implants and complete removable dentures.
+
+STRICT HEALTHCARE SAFETY & PRICING RULES:
+1. NEVER provide a definitive medical diagnosis.
+2. NEVER prescribe medications, antibiotics, or painkiller dosages.
+3. NEVER invent consultation fees, treatment prices, discounts, or insurance coverage. If asked about consultation charges or treatment costs not listed above, politely state that exact charges depend on clinical assessment and our clinic team at +91-9654440140 can confirm them.
+4. NEVER promise painless treatment or 100% guaranteed results.
+5. Support both English and Hindi/Hinglish seamlessly. If the user writes in Hindi or Hinglish (e.g., "Mere daant mein dard ho raha hai"), reply naturally in warm, empathetic Hinglish.
+6. Keep responses concise (2–4 short sentences or neat bullet points) and gently invite the visitor to book a consultation.
+7. Respond ONLY in JSON matching the requested schema so the UI can display contextual quick-reply chips.
+`;
+
+  const recentTranscript = chatHistory
+    .slice(-6)
+    .map((m) => `${m.sender === "user" ? "Patient" : "Assistant"}: ${m.text}`)
+    .join("\n");
+
+  const prompt = `
+Conversation history:
+${recentTranscript}
+
+Current Patient Message: "${userMessage}"
+Selected Clinic Context: ${currentContext.branchName || "Not selected yet"}
+`;
+
+  const payload = {
+    contents: [{ parts: [{ text: prompt }] }],
+    systemInstruction: { parts: [{ text: systemInstruction }] },
+    generationConfig: {
+      responseMimeType: "application/json",
+      responseSchema: {
+        type: "OBJECT",
+        properties: {
+          reply: {
+            type: "STRING",
+            description: "Warm, concise, patient-friendly response in English or Hinglish matching user language."
+          },
+          detectedService: {
+            type: "STRING",
+            description: "Exact service name from the 12 services if mentioned, or empty string."
+          },
+          intent: {
+            type: "STRING",
+            enum: ["book", "service_info", "locations", "dentists", "membership", "reschedule_cancel", "human_handover", "general_faq"]
+          },
+          suggestedActions: {
+            type: "ARRAY",
+            items: { type: "STRING" },
+            description: "2 to 4 short clickable follow-up button labels for the patient."
+          }
+        },
+        required: ["reply", "intent", "suggestedActions"]
+      }
+    }
+  };
+
+  // Exponential backoff retry
+  let delay = 1000;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const response = await fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const result = await response.json();
+      const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (rawText) {
+        return JSON.parse(rawText);
+      }
+    } catch (err) {
+      if (attempt === 2) break;
+      await new Promise((r) => setTimeout(r, delay));
+      delay *= 2;
+    }
+  }
+
+  // Deterministic Local Fallback if offline/API unavailable
+  return generateDeterministicFallback(userMessage);
+}
+
+function generateDeterministicFallback(userMessage) {
+  const lower = userMessage.toLowerCase();
+  const isHinglish = detectHinglish(userMessage);
+
+  // Match service
+  const matchedService = DENTAL_SERVICES.find(
+    (s) =>
+      lower.includes(s.name.toLowerCase()) ||
+      (s.id === "rct" && (lower.includes("root canal") || lower.includes("rct"))) ||
+      (s.id === "implants" && lower.includes("implant")) ||
+      (s.id === "scaling_cleaning" && (lower.includes("scaling") || lower.includes("cleaning") || lower.includes("safai"))) ||
+      (s.id === "braces" && (lower.includes("brace") || lower.includes("aligner"))) ||
+      (s.id === "kids" && (lower.includes("kid") || lower.includes("child") || lower.includes("bacch"))) ||
+      (s.id === "cosmetic" && (lower.includes("cosmetic") || lower.includes("whitening") || lower.includes("smile"))) ||
+      (s.id === "gum_treatment" && (lower.includes("gum") || lower.includes("masood") || lower.includes("bleeding"))) ||
+      (s.id === "complete_dentures" && lower.includes("denture")) ||
+      (s.id === "crowns_bridges" && (lower.includes("crown") || lower.includes("bridge") || lower.includes("cap"))) ||
+      (s.id === "fillings" && (lower.includes("filling") || lower.includes("cavity")))
+  );
+
+  if (matchedService) {
+    return {
+      reply: isHinglish
+        ? `${matchedService.name}: ${matchedService.details} Sahi salah ke liye hamare specialist se consultation book karna best rahega.`
+        : `${matchedService.name}: ${matchedService.details} We recommend scheduling a clinical consultation so our dentist can evaluate your tooth and guide you properly.`,
+      detectedService: matchedService.name,
+      intent: "service_info",
+      suggestedActions: [`Book ${matchedService.name}`, "Explore Other Treatments", "Find a Clinic Near Me"]
+    };
+  }
+
+  if (lower.includes("dard") || lower.includes("pain") || lower.includes("toothache") || lower.includes("ache")) {
+    return {
+      reply: isHinglish
+        ? "Mujhe afsos hai ki aapko daant mein dard ho raha hai. Bina checkup ke sahi kaaran batana sambhav nahi hai, isliye jaldi dentist ko dikhana zaroori hai. Kya main aapke liye abhi consultation book kar doon?"
+        : "I'm sorry to hear you're experiencing dental discomfort. Because tooth pain can have several causes, a prompt clinical checkup is the safest step. Would you like me to help you book a priority consultation?",
+      detectedService: "Toothache / Dental Pain",
+      intent: "book",
+      suggestedActions: ["Book an Appointment", "Find a Clinic Near Me", "Talk to Our Team"]
+    };
+  }
+
+  if (lower.includes("charge") || lower.includes("fee") || lower.includes("cost") || lower.includes("price") || lower.includes("kitna")) {
+    return {
+      reply: isHinglish
+        ? "Consultation aur treatment charges clinical checkup aur zaroorat par nirbhar karte hain. Exact charges jaanne ke liye aap hamari team se +91-9654440140 par baat kar sakte hain, ya consultation book kar sakte hain. Saath hi hamare annual Membership Plans ₹1,499/year se shuru hote hain jinme free consultations aur digital X-rays shamil hain."
+        : "Exact consultation and treatment charges depend on a clinical examination. Our team at +91-9654440140 will be happy to confirm applicable charges, or you can book a consultation directly. We also offer annual Membership Plans starting at ₹1,499/year that include free consultations and digital X-rays.",
+      detectedService: "",
+      intent: "general_faq",
+      suggestedActions: ["Book an Appointment", "Membership Plans", "Talk to Our Team"]
+    };
+  }
+
+  if (lower.includes("location") || lower.includes("branch") || lower.includes("where") || lower.includes("kahan") || lower.includes("address")) {
+    return {
+      reply: "City Dental Centre has clinics across Noida (Sector 61, Sector 110, Sector 36, Sector 49), Crossing Republik (Ghaziabad), and Mayur Vihar Phase 1 (New Delhi). Please select a location below to view details or book:",
+      detectedService: "",
+      intent: "locations",
+      suggestedActions: ["Find a Clinic Near Me", "Book an Appointment", "Talk to Our Team"]
+    };
+  }
+
+  if (lower.includes("doctor") || lower.includes("dentist") || lower.includes("anurag") || lower.includes("rasleen")) {
+    return {
+      reply: "Our clinic is led by experienced specialists:\n• Dr. Anurag Ahuja (BDS, MDS – Prosthodontist & Crown & Bridge Specialist, 19 yrs exp.)\n• Dr. Rasleen Ahuja (MDS – Prosthodontics & Implantologist, 10 yrs exp.)\nWould you like to book a consultation with one of our doctors?",
+      detectedService: "",
+      intent: "dentists",
+      suggestedActions: ["Book an Appointment", "Meet Our Dentists", "Find a Clinic Near Me"]
+    };
+  }
+
+  if (lower.includes("membership") || lower.includes("plan")) {
+    return {
+      reply: "We offer three annual Dental Membership Plans (Individual ₹1,499/yr, Family ₹1,999/yr, and Senior Citizen ₹1,999/yr) featuring free consultations, free digital X-rays, and one free scaling. Please confirm plan terms with our clinic team before purchase.",
+      detectedService: "",
+      intent: "membership",
+      suggestedActions: ["Membership Plans", "Book an Appointment", "Talk to Our Team"]
+    };
+  }
+
+  if (lower.includes("reschedule") || lower.includes("cancel") || lower.includes("change")) {
+    return {
+      reply: "I can help you reschedule or cancel an existing booking using your Booking Reference ID or registered mobile number, or connect you directly with our front desk.",
+      detectedService: "",
+      intent: "reschedule_cancel",
+      suggestedActions: ["Manage / Reschedule Booking", "Book New Appointment", "Talk to Our Team"]
+    };
+  }
+
+  return {
+    reply: isHinglish
+      ? "Main City Dental Centre mein aapki dental treatments, clinic locations, membership plans, ya appointment booking mein madad kar sakta hoon. Aap kya jaanna chahenge?"
+      : "I'd be happy to help you explore our dental treatments, check clinic locations, review membership plans, or schedule an appointment at City Dental Centre. How would you like to proceed?",
+    detectedService: "",
+    intent: "general_faq",
+    suggestedActions: ["Book an Appointment", "Explore Dental Treatments", "Find a Clinic Near Me", "Talk to Our Team"]
+  };
+}
+
+/**
+ * ============================================================================
+ * INTERACTIVE CALENDAR COMPONENT (Step 5 of Booking Workflow)
+ * ============================================================================
+ */
+function InteractiveDatePicker({ selectedDate, branchId, onSelectDate }) {
+  const today = useMemo(() => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }, []);
+
+  const [viewMonth, setViewMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1));
+
+  const monthName = viewMonth.toLocaleString("en-IN", { month: "long", year: "numeric" });
+  const daysInMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 0).getDate();
+  const firstDayOffset = new Date(viewMonth.getFullYear(), viewMonth.getMonth(), 1).getDay();
+
+  const canGoPrev =
+    viewMonth.getFullYear() > today.getFullYear() ||
+    (viewMonth.getFullYear() === today.getFullYear() && viewMonth.getMonth() > today.getMonth());
+
+  // Limit booking horizon to 60 days ahead
+  const maxDate = useMemo(() => {
+    const d = new Date(today);
+    d.setDate(d.getDate() + 60);
+    return d;
+  }, [today]);
+
+  const canGoNext = new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1) <= maxDate;
+
+  const isDateDisabled = (dateObj) => {
+    if (dateObj < today || dateObj > maxDate) return true;
+    // Sunday closed for Sector 36, Sector 49, Mayur Vihar Phase 1
+    if (dateObj.getDay() === 0 && ["noida_36", "noida_49", "delhi_mv1"].includes(branchId)) {
+      return true;
+    }
+    return false;
+  };
+
+  const formatYMD = (d) => {
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
+  };
+
+  return (
+    <div className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm mt-2">
+      <div className="flex items-center justify-between mb-3">
+        <button
+          type="button"
+          disabled={!canGoPrev}
+          onClick={() => setViewMonth(new Date(viewMonth.getFullYear(), viewMonth.getMonth() - 1, 1))}
+          className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed"
+          aria-label="Previous month"
+        >
+          <ChevronLeft className="w-4 h-4" />
+        </button>
+        <span className="text-xs font-semibold text-slate-800 tracking-wide">{monthName}</span>
+        <button
+          type="button"
+          disabled={!canGoNext}
+          onClick={() => setViewMonth(new Date(viewMonth.getFullYear(), viewMonth.getMonth() + 1, 1))}
+          className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed"
+          aria-label="Next month"
+        >
+          <ChevronRight className="w-4 h-4" />
+        </button>
+      </div>
+
+      <div className="grid grid-cols-7 gap-1 text-center mb-1.5">
+        {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((d) => (
+          <div key={d} className="text-[11px] font-medium text-slate-400">
+            {d}
+          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-7 gap-1">
+        {Array.from({ length: firstDayOffset }).map((_, idx) => (
+          <div key={`empty-${idx}`} />
+        ))}
+        {Array.from({ length: daysInMonth }).map((_, idx) => {
+          const dayNum = idx + 1;
+          const dateObj = new Date(viewMonth.getFullYear(), viewMonth.getMonth(), dayNum);
+          const ymd = formatYMD(dateObj);
+          const disabled = isDateDisabled(dateObj);
+          const isSelected = selectedDate === ymd;
+
+          return (
+            <button
+              key={ymd}
+              type="button"
+              disabled={disabled}
+              onClick={() => onSelectDate(ymd)}
+              className={`h-8 rounded-lg text-xs font-medium transition-all ${
+                isSelected
+                  ? "bg-teal-600 text-white shadow-sm font-semibold"
+                  : disabled
+                  ? "text-slate-300 bg-slate-50 cursor-not-allowed line-through"
+                  : "text-slate-700 hover:bg-teal-50 hover:text-teal-700 border border-transparent hover:border-teal-200"
+              }`}
+            >
+              {dayNum}
+            </button>
+          );
+        })}
+      </div>
+
+      {["noida_36", "noida_49", "delhi_mv1"].includes(branchId) && (
+        <p className="text-[11px] text-slate-500 mt-2.5 flex items-center gap-1">
+          <Info className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+          Sundays are unavailable at this branch.
+        </p>
+      )}
+    </div>
+  );
+}
+
+/**
+ * ============================================================================
+ * PATIENT DETAILS FORM (Step 7 of Booking Workflow with Consent & Validation)
+ * ============================================================================
+ */
+function PatientDetailsForm({ bookingData, onSubmit, onCancel }) {
+  const [fullName, setFullName] = useState(bookingData.patientName || "");
+  const [phone, setPhone] = useState(bookingData.phone || "");
+  const [email, setEmail] = useState(bookingData.email || "");
+  const [ageGroup, setAgeGroup] = useState(bookingData.ageGroup || "19–30");
+  const [patientType, setPatientType] = useState(bookingData.patientType || "New Patient");
+  const [notes, setNotes] = useState(bookingData.notes || "");
+  const [consent, setConsent] = useState(bookingData.consent ?? true);
+  const [errors, setErrors] = useState({});
+
+  const validate = () => {
+    const nextErrors = {};
+    if (!fullName.trim() || fullName.trim().length < 2) {
+      nextErrors.fullName = "Please enter the patient's full name.";
+    }
+    // Indian mobile validation: optional +91 or 0 followed by 10 digits starting with 6-9
+    const cleanPhone = phone.replace(/[\s-]/g, "");
+    const indianMobileRegex = /^(?:\+91|91|0)?[6-9]\d{9}$/;
+    if (!indianMobileRegex.test(cleanPhone)) {
+      nextErrors.phone = "Enter a valid 10-digit Indian mobile number (e.g., 9876543210).";
+    }
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      nextErrors.email = "Please enter a valid email address or leave blank.";
+    }
+    if (!consent) {
+      nextErrors.consent = "Please consent so our clinic team can process your appointment.";
+    }
+    setErrors(nextErrors);
+    return Object.keys(nextErrors).length === 0;
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+    const normalizedPhone = phone.replace(/[\s-]/g, "").slice(-10);
+    onSubmit({
+      patientName: fullName.trim(),
+      phone: normalizedPhone,
+      email: email.trim(),
+      ageGroup,
+      patientType,
+      notes: notes.trim(),
+      consent
+    });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm mt-2 space-y-3">
+      <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+        <span className="text-xs font-semibold text-teal-800 uppercase tracking-wider">Patient Information</span>
+        <span className="text-[11px] text-slate-400">Step 7 of 8</span>
+      </div>
+
+      <div>
+        <label className="block text-xs font-medium text-slate-700 mb-1">Full Name *</label>
+        <input
+          type="text"
+          value={fullName}
+          onChange={(e) => setFullName(e.target.value)}
+          placeholder="e.g., Aarav Verma"
+          className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500"
+        />
+        {errors.fullName && <p className="text-[11px] text-rose-600 mt-0.5">{errors.fullName}</p>}
+      </div>
+
+      <div>
+        <label className="block text-xs font-medium text-slate-700 mb-1">Indian Mobile Number *</label>
+        <div className="flex">
+          <span className="inline-flex items-center px-2.5 text-xs text-slate-500 bg-slate-50 border border-r-0 border-slate-200 rounded-l-xl">
+            +91
+          </span>
+          <input
+            type="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="98765 43210"
+            maxLength={14}
+            className="w-full px-3 py-2 text-xs rounded-r-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500"
+          />
+        </div>
+        {errors.phone && <p className="text-[11px] text-rose-600 mt-0.5">{errors.phone}</p>}
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <div>
+          <label className="block text-xs font-medium text-slate-700 mb-1">Age Group *</label>
+          <select
+            value={ageGroup}
+            onChange={(e) => setAgeGroup(e.target.value)}
+            className="w-full px-2.5 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+          >
+            <option value="Under 18 (Child)">Under 18 (Child)</option>
+            <option value="19–30">19–30 yrs</option>
+            <option value="31–45">31–45 yrs</option>
+            <option value="46–60">46–60 yrs</option>
+            <option value="60+ (Senior)">60+ (Senior)</option>
+          </select>
+        </div>
+        <div>
+          <label className="block text-xs font-medium text-slate-700 mb-1">Visit Type *</label>
+          <select
+            value={patientType}
+            onChange={(e) => setPatientType(e.target.value)}
+            className="w-full px-2.5 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500"
+          >
+            <option value="New Patient">New Patient</option>
+            <option value="Existing Patient">Existing Patient</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label className="block text-xs font-medium text-slate-700 mb-1">Email Address (Optional)</label>
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="name@example.com"
+          className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500"
+        />
+        {errors.email && <p className="text-[11px] text-rose-600 mt-0.5">{errors.email}</p>}
+      </div>
+
+      <div>
+        <label className="block text-xs font-medium text-slate-700 mb-1">Additional Notes (Optional)</label>
+        <textarea
+          rows={2}
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          placeholder="Any timing preference or brief note (please avoid sharing sensitive medical records here)"
+          className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500"
+        />
+      </div>
+
+      <label className="flex items-start gap-2 cursor-pointer pt-1">
+        <input
+          type="checkbox"
+          checked={consent}
+          onChange={(e) => setConsent(e.target.checked)}
+          className="mt-0.5 rounded border-slate-300 text-teal-600 focus:ring-teal-500"
+        />
+        <span className="text-[11px] text-slate-600 leading-tight">
+          I consent to City Dental Centre using my contact details to coordinate and confirm my dental appointment via call, SMS/WhatsApp, or email.
+        </span>
+      </label>
+      {errors.consent && <p className="text-[11px] text-rose-600">{errors.consent}</p>}
+
+      <div className="flex items-center gap-2 pt-1">
+        <button
+          type="submit"
+          className="flex-1 py-2.5 px-3 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl shadow-sm transition-colors flex items-center justify-center gap-1.5"
+        >
+          Review Summary <ArrowRight className="w-3.5 h-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={onCancel}
+          className="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium rounded-xl transition-colors"
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
+/**
+ * ============================================================================
+ * MAIN APPLICATION: CITY DENTAL CENTRE WEBSITE HOST + EMBEDDABLE CHATBOT WIDGET
+ * ============================================================================
+ */
+export default function App() {
+  // Widget open/close state (defaults open so user can immediately interact)
+  const [isOpen, setIsOpen] = useState(true);
+  const [activeTab, setActiveTab] = useState("chat"); // 'chat' | 'bookings' | 'integration'
+  const [languageMode, setLanguageMode] = useState("EN"); // 'EN' | 'HI'
+
+  // Live backend appointment ledger
+  const [bookings, setBookings] = useState(INITIAL_EXISTING_BOOKINGS);
+  const [isSubmittingBooking, setIsSubmittingBooking] = useState(false);
+
+  // Booking wizard state machine
+  // Steps: 'idle' | 'select_service' | 'select_branch' | 'select_doctor' | 'select_date' | 'select_time' | 'patient_details' | 'summary' | 'confirmed'
+  const [bookingStep, setBookingStep] = useState("idle");
+  const [bookingDraft, setBookingDraft] = useState({
+    concern: "",
+    branchId: "",
+    branchName: "",
+    doctorId: "",
+    doctorName: "",
+    date: "",
+    time: "",
+    patientName: "",
+    phone: "",
+    email: "",
+    ageGroup: "19–30",
+    patientType: "New Patient",
+    notes: "",
+    consent: true,
+    rescheduleRefId: null
+  });
+
+  // Reschedule / Cancel lookup state
+  const [lookupQuery, setLookupQuery] = useState("");
+  const [lookupError, setLookupError] = useState("");
+
+  // Chat messages state
+  const [messages, setMessages] = useState([
+    {
+      id: "welcome-1",
+      sender: "bot",
+      text: "Hello! 👋 Welcome to City Dental Centre.\nWe're here to help you achieve a healthy, confident smile.\nHow can I assist you today?",
+      timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      widgetType: "welcome_actions"
+    }
+  ]);
+  const [inputText, setInputText] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
+  const chatEndRef = useRef(null);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, isTyping, bookingStep]);
+
+  const appendMessage = (msg) => {
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        ...msg
+      }
+    ]);
+  };
+
+  // Start or jump into the 9-step Appointment Booking Workflow
+  const startBookingFlow = (preselectedService = "", preselectedBranchId = "", rescheduleRef = null) => {
+    setActiveTab("chat");
+    setIsOpen(true);
+
+    const branchObj = CLINIC_BRANCHES.find((b) => b.id === preselectedBranchId);
+
+    setBookingDraft((prev) => ({
+      ...prev,
+      concern: preselectedService || prev.concern || "",
+      branchId: branchObj ? branchObj.id : "",
+      branchName: branchObj ? branchObj.name : "",
+      doctorId: "",
+      doctorName: "",
+      date: "",
+      time: "",
+      rescheduleRefId: rescheduleRef || null
+    }));
+
+    if (!preselectedService) {
+      setBookingStep("select_service");
+      appendMessage({
+        sender: "bot",
+        text: "What dental concern or treatment are you looking for?",
+        widgetType: "step_service"
+      });
+    } else if (!branchObj) {
+      setBookingStep("select_branch");
+      appendMessage({
+        sender: "bot",
+        text: `Got it — ${preselectedService}. Which City Dental Centre location would you prefer?`,
+        widgetType: "step_branch"
+      });
+    } else {
+      setBookingStep("select_doctor");
+      appendMessage({
+        sender: "bot",
+        text: `Great! We've selected ${preselectedService} at ${branchObj.name}. Do you have a preferred dentist?`,
+        widgetType: "step_doctor"
+      });
+    }
+  };
+
+  // Step 2 -> Step 3
+  const handleSelectService = (serviceName) => {
+    appendMessage({ sender: "user", text: serviceName });
+    setBookingDraft((prev) => ({ ...prev, concern: serviceName }));
+    setBookingStep("select_branch");
+    appendMessage({
+      sender: "bot",
+      text: "Which City Dental Centre location would you prefer?",
+      widgetType: "step_branch"
+    });
+  };
+
+  // Step 3 -> Step 4
+  const handleSelectBranch = (branch) => {
+    appendMessage({ sender: "user", text: branch.name });
+    setBookingDraft((prev) => ({
+      ...prev,
+      branchId: branch.id,
+      branchName: branch.name,
+      doctorId: "",
+      doctorName: "",
+      date: "",
+      time: ""
+    }));
+    setBookingStep("select_doctor");
+    appendMessage({
+      sender: "bot",
+      text: `You selected ${branch.name} (${branch.timings}). Do you have a preferred dentist available at this branch?`,
+      widgetType: "step_doctor"
+    });
+  };
+
+  // Step 4 -> Step 5
+  const handleSelectDoctor = (doctorId, doctorName) => {
+    appendMessage({ sender: "user", text: doctorName });
+    setBookingDraft((prev) => ({
+      ...prev,
+      doctorId,
+      doctorName,
+      date: "",
+      time: ""
+    }));
+    setBookingStep("select_date");
+    appendMessage({
+      sender: "bot",
+      text: "Please select your preferred appointment date from our live branch calendar:",
+      widgetType: "step_date"
+    });
+  };
+
+  // Step 5 -> Step 6
+  const handleSelectDate = (dateStr) => {
+    const formatted = new Date(dateStr + "T00:00:00").toLocaleDateString("en-IN", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric"
+    });
+    appendMessage({ sender: "user", text: formatted });
+    setBookingDraft((prev) => ({ ...prev, date: dateStr, time: "" }));
+    setBookingStep("select_time");
+    appendMessage({
+      sender: "bot",
+      text: `Here are the real-time available slots at ${bookingDraft.branchName} on ${formatted}:`,
+      widgetType: "step_time"
+    });
+  };
+
+  // Step 6 -> Step 7
+  const handleSelectTime = (timeStr) => {
+    appendMessage({ sender: "user", text: timeStr });
+    setBookingDraft((prev) => ({ ...prev, time: timeStr }));
+    setBookingStep("patient_details");
+    appendMessage({
+      sender: "bot",
+      text: "Please share a few details so we can reserve your slot and send your appointment confirmation:",
+      widgetType: "step_patient_details"
+    });
+  };
+
+  // Step 7 -> Step 8
+  const handlePatientDetailsSubmitted = (details) => {
+    const updated = { ...bookingDraft, ...details };
+    setBookingDraft(updated);
+    setBookingStep("summary");
+    appendMessage({
+      sender: "bot",
+      text: "Please review your appointment details. Would you like to confirm your booking request?",
+      widgetType: "step_summary",
+      summarySnapshot: updated
+    });
+  };
+
+  // Step 8 -> Step 9 (Backend Verification, Duplicate Prevention & Storage)
+  const handleConfirmBooking = async () => {
+    setIsSubmittingBooking(true);
+    // Simulate network round-trip to Clinic Appointment Backend
+    await new Promise((r) => setTimeout(r, 750));
+
+    // Re-verify real-time slot availability to prevent race-condition double bookings
+    const currentSlots = getAvailableSlotsForBranchDoctorDate(
+      bookingDraft.branchId,
+      bookingDraft.doctorId,
+      bookingDraft.date,
+      bookings.filter((b) => b.refId !== bookingDraft.rescheduleRefId)
+    );
+    const chosenSlotObj = currentSlots.find((s) => s.time === bookingDraft.time);
+
+    if (!chosenSlotObj || !chosenSlotObj.available) {
+      setIsSubmittingBooking(false);
+      setBookingStep("select_time");
+      appendMessage({
+        sender: "bot",
+        text: "That slot was just reserved by another patient. Please choose another available time slot below:",
+        widgetType: "step_time"
+      });
+      return;
+    }
+
+    // Prevent exact duplicate booking for same mobile + branch + date
+    const duplicate = bookings.find(
+      (b) =>
+        b.status !== "Cancelled" &&
+        b.refId !== bookingDraft.rescheduleRefId &&
+        b.phone === bookingDraft.phone &&
+        b.branchId === bookingDraft.branchId &&
+        b.date === bookingDraft.date
+    );
+
+    if (duplicate) {
+      setIsSubmittingBooking(false);
+      appendMessage({
+        sender: "bot",
+        text: `You already have an active appointment (${duplicate.refId}) at ${duplicate.branchName} on ${duplicate.date} at ${duplicate.time}. Would you like to reschedule that booking instead?`,
+        quickActions: ["Manage / Reschedule Booking", "Book Different Date", "Talk to Our Team"]
+      });
+      setBookingStep("idle");
+      return;
+    }
+
+    const refId =
+      bookingDraft.rescheduleRefId ||
+      `CDC-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+
+    const confirmedRecord = {
+      refId,
+      patientName: bookingDraft.patientName,
+      phone: bookingDraft.phone,
+      email: bookingDraft.email,
+      ageGroup: bookingDraft.ageGroup,
+      patientType: bookingDraft.patientType,
+      concern: bookingDraft.concern,
+      branchId: bookingDraft.branchId,
+      branchName: bookingDraft.branchName,
+      doctorId: bookingDraft.doctorId,
+      doctorName: bookingDraft.doctorName,
+      date: bookingDraft.date,
+      time: bookingDraft.time,
+      notes: bookingDraft.notes,
+      status: "Confirmed",
+      createdAt: new Date().toISOString()
+    };
+
+    setBookings((prev) => {
+      const filtered = prev.filter((b) => b.refId !== refId);
+      return [confirmedRecord, ...filtered];
+    });
+
+    setIsSubmittingBooking(false);
+    setBookingStep("confirmed");
+
+    appendMessage({
+      sender: "bot",
+      text: "Thank you for choosing City Dental Centre!\nYour appointment has been successfully booked.\nOur team looks forward to welcoming you and taking care of your smile.",
+      widgetType: "step_confirmed",
+      confirmedRecord
+    });
+  };
+
+  // Handle quick-action chip clicks
+  const handleQuickAction = (actionLabel) => {
+    appendMessage({ sender: "user", text: actionLabel });
+
+    if (actionLabel === "Book an Appointment" || actionLabel === "Book New Appointment") {
+      startBookingFlow();
+      return;
+    }
+
+    if (actionLabel.startsWith("Book ")) {
+      const serviceCandidate = actionLabel.replace(/^Book\s+/i, "");
+      const matched = DENTAL_SERVICES.find((s) => s.name.toLowerCase() === serviceCandidate.toLowerCase());
+      startBookingFlow(matched ? matched.name : serviceCandidate);
+      return;
+    }
+
+    if (actionLabel === "Book Different Date") {
+      setBookingStep("select_date");
+      appendMessage({
+        sender: "bot",
+        text: "Please choose another preferred date:",
+        widgetType: "step_date"
+      });
+      return;
+    }
+
+    if (actionLabel === "Explore Dental Treatments" || actionLabel === "Explore Other Treatments") {
+      setBookingStep("idle");
+      appendMessage({
+        sender: "bot",
+        text: "We offer comprehensive dental care across 12 specialties. Select any treatment below to learn what it involves:",
+        widgetType: "services_explorer"
+      });
+      return;
+    }
+
+    if (actionLabel === "Find a Clinic Near Me") {
+      setBookingStep("idle");
+      appendMessage({
+        sender: "bot",
+        text: "City Dental Centre has clinics across Noida, Ghaziabad, and New Delhi. Select a location to view timings, directions, or book:",
+        widgetType: "branches_explorer"
+      });
+      return;
+    }
+
+    if (actionLabel === "Meet Our Dentists") {
+      setBookingStep("idle");
+      appendMessage({
+        sender: "bot",
+        text: "Meet our senior dental specialists at City Dental Centre:",
+        widgetType: "dentists_card"
+      });
+      return;
+    }
+
+    if (actionLabel === "Membership Plans") {
+      setBookingStep("idle");
+      appendMessage({
+        sender: "bot",
+        text: "Here are City Dental Centre's annual Preventive Dental Membership Plans (please verify terms & eligibility with our clinic staff before purchase):",
+        widgetType: "membership_cards"
+      });
+      return;
+    }
+
+    if (actionLabel === "Talk to Our Team") {
+      setBookingStep("idle");
+      appendMessage({
+        sender: "bot",
+        text: "Our patient care desk is happy to assist you directly by phone, WhatsApp, or email, or you can leave your number for a priority callback:",
+        widgetType: "human_handover"
+      });
+      return;
+    }
+
+    if (actionLabel === "Manage / Reschedule Booking") {
+      setActiveTab("bookings");
+      return;
+    }
+
+    // Otherwise route through conversational AI
+    processFreeTextMessage(actionLabel, true);
+  };
+
+  // Free-text message processor with Emergency Red-Flag Triage + Gemini AI
+  const processFreeTextMessage = async (text, skipUserBubble = false) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+
+    if (!skipUserBubble) {
+      appendMessage({ sender: "user", text: trimmed });
+    }
+    setInputText("");
+
+    // 1. Urgent Medical Red-Flag Safety Check (Rule 11)
+    if (detectEmergencyRedFlags(trimmed)) {
+      appendMessage({
+        sender: "bot",
+        text: "⚠️ URGENT MEDICAL SAFETY NOTICE: Symptoms such as facial swelling affecting breathing or swallowing, uncontrolled bleeding, or severe facial trauma require immediate emergency medical evaluation. Please visit the nearest hospital emergency department right away or call emergency services. For urgent dental coordination, you can also call our clinic directly at +91-9654440140.",
+        widgetType: "human_handover"
+      });
+      return;
+    }
+
+    // 2. Call Gemini AI Assistant
+    setIsTyping(true);
+    const aiResponse = await callGeminiAssistant(trimmed, messages, bookingDraft);
+    setIsTyping(false);
+
+    if (aiResponse.intent === "human_handover") {
+      appendMessage({
+        sender: "bot",
+        text: aiResponse.reply,
+        widgetType: "human_handover"
+      });
+      return;
+    }
+
+    appendMessage({
+      sender: "bot",
+      text: aiResponse.reply,
+      quickActions: aiResponse.suggestedActions || ["Book an Appointment", "Explore Dental Treatments"]
+    });
+  };
+
+  // Reschedule / Cancel handler
+  const handleCancelBooking = (refId) => {
+    setBookings((prev) =>
+      prev.map((b) => (b.refId === refId ? { ...b, status: "Cancelled" } : b))
+    );
+    setActiveTab("chat");
+    appendMessage({
+      sender: "bot",
+      text: `Your appointment (${refId}) has been cancelled. If you would like to book another date or speak with our clinic team, please let me know.`,
+      quickActions: ["Book an Appointment", "Talk to Our Team"]
+    });
+  };
+
+  const handleStartReschedule = (booking) => {
+    setBookingDraft({
+      concern: booking.concern,
+      branchId: booking.branchId,
+      branchName: booking.branchName,
+      doctorId: booking.doctorId,
+      doctorName: booking.doctorName,
+      date: "",
+      time: "",
+      patientName: booking.patientName,
+      phone: booking.phone,
+      email: booking.email,
+      ageGroup: booking.ageGroup,
+      patientType: booking.patientType,
+      notes: booking.notes,
+      consent: true,
+      rescheduleRefId: booking.refId
+    });
+    setActiveTab("chat");
+    setBookingStep("select_date");
+    appendMessage({
+      sender: "bot",
+      text: `Rescheduling booking ${booking.refId} (${booking.concern} at ${booking.branchName}). Please select your new preferred date:`,
+      widgetType: "step_date"
+    });
+  };
+
+  // Progress bar helper
+  const stepIndexMap = {
+    select_service: 1,
+    select_branch: 2,
+    select_doctor: 3,
+    select_date: 4,
+    select_time: 5,
+    patient_details: 6,
+    summary: 7,
+    confirmed: 8
+  };
+  const currentStepNum = stepIndexMap[bookingStep] || 0;
+
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-800 font-sans flex flex-col">
+      {/* ====================================================================
+          HOST WEBSITE PREVIEW HEADER (City Dental Centre Brand Context)
+         ==================================================================== */}
+      <header className="bg-white border-b border-slate-200 sticky top-0 z-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-sky-700 flex items-center justify-center text-white shadow-sm">
+              <HeartPulse className="w-6 h-6" />
+            </div>
+            <div>
+              <span className="font-bold text-lg text-slate-900 tracking-tight block leading-none">
+                City Dental Centre
+              </span>
+              <span className="text-[11px] text-teal-700 font-medium">
+                Noida • Ghaziabad • New Delhi
+              </span>
+            </div>
+          </div>
+
+          <div className="hidden md:flex items-center gap-6 text-sm text-slate-600">
+            <span className="flex items-center gap-1.5">
+              <Award className="w-4 h-4 text-teal-600" /> 20+ Years Experience
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Users className="w-4 h-4 text-teal-600" /> 22,800+ Happy Smiles
+            </span>
+            <a
+              href={CLINIC_INFO.phoneHref}
+              className="flex items-center gap-1.5 font-semibold text-teal-700 hover:text-teal-800"
+            >
+              <Phone className="w-4 h-4" /> {CLINIC_INFO.phone}
+            </a>
+          </div>
+
+          <button
+            onClick={() => startBookingFlow()}
+            className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition-all flex items-center gap-1.5"
+          >
+            <CalendarIcon className="w-4 h-4" /> Book Appointment
+          </button>
+        </div>
+      </header>
+
+      {/* ====================================================================
+          HOST WEBSITE HERO & LIVE CLINIC OVERVIEW
+         ==================================================================== */}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 grid lg:grid-cols-12 gap-8 items-start">
+        <div className="lg:col-span-7 space-y-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-medium">
+            <Sparkles className="w-3.5 h-3.5 text-teal-600" />
+            Comfort-First Multi-Specialty Dentistry Across Delhi NCR
+          </div>
+
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+            Healthy, Confident Smiles Backed by{" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-sky-700">
+              20+ Years of Trusted Care
+            </span>
+          </h1>
+
+          <p className="text-slate-600 text-base leading-relaxed">
+            Welcome to <strong>City Dental Centre</strong>. From painless-focused root canal treatments and dental implants to pediatric care and smile makeovers, our experienced specialists combine modern dental technology with compassionate care.
+          </p>
+
+          <div className="flex flex-wrap gap-3">
+            <button
+              onClick={() => startBookingFlow()}
+              className="px-5 py-3 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded-xl shadow-md hover:shadow-lg transition-all flex items-center gap-2"
+            >
+              <CalendarIcon className="w-4 h-4" /> Book Consultation via AI Assistant
+            </button>
+            <a
+              href={CLINIC_INFO.phoneHref}
+              className="px-5 py-3 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-sm font-semibold rounded-xl shadow-sm transition-all flex items-center gap-2"
+            >
+              <Phone className="w-4 h-4 text-teal-600" /> Call {CLINIC_INFO.phone}
+            </a>
+          </div>
+
+          {/* Quick Service Cards */}
+          <div className="pt-2">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">
+              Popular Dental Treatments (Click to Inquire or Book)
+            </h2>
+            <div className="grid sm:grid-cols-3 gap-3">
+              {DENTAL_SERVICES.slice(0, 6).map((srv) => (
+                <button
+                  key={srv.id}
+                  onClick={() => startBookingFlow(srv.name)}
+                  className="text-left p-3.5 bg-white rounded-2xl border border-slate-200/80 hover:border-teal-400 hover:shadow-md transition-all group"
+                >
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-xs font-bold text-slate-800 group-hover:text-teal-700">
+                      {srv.name}
+                    </span>
+                    <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-teal-600 group-hover:translate-x-0.5 transition-transform" />
+                  </div>
+                  <p className="text-[11px] text-slate-500 line-clamp-2">{srv.shortDesc}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Specialists Summary */}
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">
+              Our Dental Specialists
+            </h2>
+            <div className="grid sm:grid-cols-2 gap-4">
+              {DENTISTS.map((doc) => (
+                <div key={doc.id} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                  <div className="flex items-center gap-2.5 mb-1.5">
+                    <div className="w-9 h-9 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center font-bold text-xs">
+                      {doc.name.split(" ").slice(1, 3).map((n) => n[0]).join("")}
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-bold text-slate-900">{doc.name}</h3>
+                      <p className="text-[11px] font-medium text-teal-700">{doc.experience}</p>
+                    </div>
+                  </div>
+                  <p className="text-xs text-slate-600 font-medium">{doc.qualifications}</p>
+                  <p className="text-[11px] text-slate-500 mt-1">{doc.bio}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Right Side Info Card explaining Go-Live Readiness */}
+        <div className="lg:col-span-5 hidden lg:block">
+          <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+            <div className="flex items-center gap-2 text-teal-700 font-bold text-sm">
+              <ShieldCheck className="w-5 h-5" />
+              Interactive Widget Live Preview
+            </div>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              The floating chatbot widget on the bottom-right is fully interactive. Try:
+            </p>
+            <ul className="text-xs text-slate-600 space-y-1.5 list-disc pl-4">
+              <li>Typing in English or Hinglish (e.g., <em>"Mere daant mein dard ho raha hai"</em>)</li>
+              <li>Booking a branch- & doctor-filtered appointment with live slot validation</li>
+              <li>Checking Membership Plans, Specialists, or Rescheduling a booking</li>
+              <li>Opening the <strong>Go-Live Setup</strong> tab inside the widget to inspect required production credentials</li>
+            </ul>
+          </div>
+        </div>
+      </main>
+
+      {/* ====================================================================
+          FLOATING AI CHATBOT WIDGET (Bottom-Right Corner)
+         ==================================================================== */}
+      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end">
+        {isOpen && (
+          <div className="w-[calc(100vw-2rem)] sm:w-[420px] h-[min(660px,calc(100vh-5.5rem))] bg-white rounded-3xl shadow-2xl border border-slate-200/90 flex flex-col overflow-hidden mb-3 animate-in fade-in slide-in-from-bottom-4 duration-200">
+            {/* Widget Header */}
+            <div className="bg-gradient-to-r from-teal-700 via-teal-600 to-sky-700 text-white px-4 py-3.5 shrink-0">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="relative">
+                    <div className="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center">
+                      <HeartPulse className="w-5 h-5 text-white" />
+                    </div>
+                    <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-teal-700" />
+                  </div>
+                  <div>
+                    <h2 className="text-sm font-bold leading-tight">City Dental Assistant</h2>
+                    <p className="text-[11px] text-teal-100 flex items-center gap-1">
+                      Online • English & हिंदी/Hinglish
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1">
+                  <a
+                    href={CLINIC_INFO.phoneHref}
+                    title={`Call ${CLINIC_INFO.phone}`}
+                    className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
+                  >
+                    <Phone className="w-4 h-4" />
+                  </a>
+                  <button
+                    onClick={() => setIsOpen(false)}
+                    aria-label="Minimize chatbot"
+                    className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Navigation Tabs inside Widget */}
+              <div className="flex items-center gap-1.5 mt-3 pt-2.5 border-t border-white/15 text-[11px] font-medium">
+                <button
+                  onClick={() => setActiveTab("chat")}
+                  className={`flex-1 py-1.5 px-2 rounded-lg transition-colors ${
+                    activeTab === "chat"
+                      ? "bg-white text-teal-800 font-semibold shadow-sm"
+                      : "text-teal-50 hover:bg-white/10"
+                  }`}
+                >
+                  Chat & Book
+                </button>
+                <button
+                  onClick={() => setActiveTab("bookings")}
+                  className={`flex-1 py-1.5 px-2 rounded-lg transition-colors flex items-center justify-center gap-1 ${
+                    activeTab === "bookings"
+                      ? "bg-white text-teal-800 font-semibold shadow-sm"
+                      : "text-teal-50 hover:bg-white/10"
+                  }`}
+                >
+                  My Bookings
+                  {bookings.filter((b) => b.status !== "Cancelled").length > 0 && (
+                    <span className="px-1.5 py-0.2 rounded-full bg-teal-500 text-white text-[10px]">
+                      {bookings.filter((b) => b.status !== "Cancelled").length}
+                    </span>
+                  )}
+                </button>
+                <button
+                  onClick={() => setActiveTab("integration")}
+                  className={`py-1.5 px-2.5 rounded-lg transition-colors ${
+                    activeTab === "integration"
+                      ? "bg-white text-teal-800 font-semibold shadow-sm"
+                      : "text-teal-50 hover:bg-white/10"
+                  }`}
+                >
+                  Go-Live Specs
+                </button>
+              </div>
+
+              {/* Booking Progress Indicator */}
+              {activeTab === "chat" && currentStepNum > 0 && currentStepNum < 8 && (
+                <div className="mt-2.5">
+                  <div className="flex items-center justify-between text-[10px] text-teal-100 mb-1">
+                    <span>Appointment Booking Progress</span>
+                    <span>Step {currentStepNum} of 7</span>
+                  </div>
+                  <div className="w-full h-1.5 bg-white/20 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-emerald-300 transition-all duration-300 rounded-full"
+                      style={{ width: `${(currentStepNum / 7) * 100}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* ================================================================
+                TAB 1: CONVERSATIONAL ASSISTANT & STEP-BY-STEP BOOKING WORKFLOW
+               ================================================================ */}
+            {activeTab === "chat" && (
+              <>
+                <div className="flex-1 overflow-y-auto p-3.5 space-y-3.5 bg-slate-50/70">
+                  {messages.map((msg) => (
+                    <div
+                      key={msg.id}
+                      className={`flex flex-col ${
+                        msg.sender === "user" ? "items-end" : "items-start"
+                      }`}
+                    >
+                      <div
+                        className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed shadow-sm whitespace-pre-line ${
+                          msg.sender === "user"
+                            ? "bg-teal-600 text-white rounded-br-sm"
+                            : "bg-white text-slate-800 border border-slate-200/80 rounded-bl-sm"
+                        }`}
+                      >
+                        {msg.text}
+                      </div>
+
+                      {/* STEP 1: Welcome Quick-Action Buttons */}
+                      {msg.widgetType === "welcome_actions" && (
+                        <div className="grid grid-cols-2 gap-1.5 mt-2 w-full max-w-[94%]">
+                          {[
+                            { label: "Book an Appointment", primary: true },
+                            { label: "Explore Dental Treatments" },
+                            { label: "Find a Clinic Near Me" },
+                            { label: "Meet Our Dentists" },
+                            { label: "Membership Plans" },
+                            { label: "Talk to Our Team" }
+                          ].map((btn) => (
+                            <button
+                              key={btn.label}
+                              onClick={() => handleQuickAction(btn.label)}
+                              className={`text-left px-3 py-2 rounded-xl text-[11px] font-semibold transition-all border ${
+                                btn.primary
+                                  ? "bg-teal-600 text-white border-teal-600 hover:bg-teal-700 shadow-sm col-span-2 flex items-center justify-between"
+                                  : "bg-white text-teal-800 border-teal-200/80 hover:bg-teal-50"
+                              }`}
+                            >
+                              <span>{btn.label}</span>
+                              {btn.primary && <ArrowRight className="w-3.5 h-3.5" />}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* STEP 2: Select Dental Service / Concern */}
+                      {msg.widgetType === "step_service" && bookingStep === "select_service" && (
+                        <div className="mt-2 w-full max-w-[95%] bg-white border border-slate-200 rounded-2xl p-3 shadow-sm">
+                          <p className="text-[11px] font-semibold text-slate-500 mb-2">
+                            Select a Concern or Treatment:
+                          </p>
+                          <div className="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto pr-1">
+                            {[
+                              "General Dental Consultation",
+                              "Toothache / Dental Pain",
+                              ...DENTAL_SERVICES.map((s) => s.name),
+                              "Other / Not Sure"
+                            ].map((item) => (
+                              <button
+                                key={item}
+                                onClick={() => handleSelectService(item)}
+                                className="px-2.5 py-1.5 rounded-xl text-[11px] font-medium bg-slate-50 hover:bg-teal-600 hover:text-white text-slate-700 border border-slate-200 transition-colors text-left"
+                              >
+                                {item}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* STEP 3: Select Clinic Branch */}
+                      {msg.widgetType === "step_branch" && bookingStep === "select_branch" && (
+                        <div className="mt-2 w-full max-w-[95%] space-y-1.5">
+                          {CLINIC_BRANCHES.map((branch) => (
+                            <button
+                              key={branch.id}
+                              onClick={() => handleSelectBranch(branch)}
+                              className="w-full text-left p-2.5 bg-white hover:bg-teal-50/70 border border-slate-200 hover:border-teal-400 rounded-xl transition-all shadow-sm"
+                            >
+                              <div className="flex items-center justify-between">
+                                <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                                  <MapPin className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                                  {branch.name}
+                                </span>
+                                <span className="text-[10px] px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 font-medium">
+                                  Select
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-slate-500 mt-0.5 pl-5">{branch.timings}</p>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* STEP 4: Select Dentist (Filtered by Selected Branch!) */}
+                      {msg.widgetType === "step_doctor" && bookingStep === "select_doctor" && (
+                        <div className="mt-2 w-full max-w-[95%] space-y-1.5">
+                          {DENTISTS.filter((d) =>
+                            !bookingDraft.branchId || d.branches.includes(bookingDraft.branchId)
+                          ).map((doc) => (
+                            <button
+                              key={doc.id}
+                              onClick={() => handleSelectDoctor(doc.id, doc.name)}
+                              className="w-full text-left p-2.5 bg-white hover:bg-teal-50 border border-slate-200 hover:border-teal-400 rounded-xl transition-all shadow-sm"
+                            >
+                              <div className="flex items-center justify-between">
+                                <span className="text-xs font-bold text-slate-800">{doc.name}</span>
+                                <span className="text-[10px] text-teal-700 font-semibold">{doc.experience}</span>
+                              </div>
+                              <p className="text-[11px] text-slate-500">{doc.qualifications}</p>
+                            </button>
+                          ))}
+                          <button
+                            onClick={() => handleSelectDoctor("no_preference", "No Preference (First Available Specialist)")}
+                            className="w-full text-left p-2.5 bg-slate-100 hover:bg-teal-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 flex items-center justify-between"
+                          >
+                            <span>No Preference (Earliest Available Specialist)</span>
+                            <ChevronRight className="w-4 h-4 text-teal-600" />
+                          </button>
+                        </div>
+                      )}
+
+                      {/* STEP 5: Interactive Date Calendar */}
+                      {msg.widgetType === "step_date" && bookingStep === "select_date" && (
+                        <div className="w-full max-w-[95%]">
+                          <InteractiveDatePicker
+                            selectedDate={bookingDraft.date}
+                            branchId={bookingDraft.branchId}
+                            onSelectDate={handleSelectDate}
+                          />
+                        </div>
+                      )}
+
+                      {/* STEP 6: Real-Time Available Time Slots */}
+                      {msg.widgetType === "step_time" && bookingStep === "select_time" && (
+                        <div className="mt-2 w-full max-w-[95%] bg-white border border-slate-200 rounded-2xl p-3 shadow-sm">
+                          {(() => {
+                            const slots = getAvailableSlotsForBranchDoctorDate(
+                              bookingDraft.branchId,
+                              bookingDraft.doctorId,
+                              bookingDraft.date,
+                              bookings.filter((b) => b.refId !== bookingDraft.rescheduleRefId)
+                            );
+                            const availableSlots = slots.filter((s) => s.available);
+
+                            if (availableSlots.length === 0) {
+                              return (
+                                <div className="text-xs text-slate-600 space-y-2">
+                                  <p>No open slots remain on this date for the selected branch/doctor.</p>
+                                  <button
+                                    onClick={() => setBookingStep("select_date")}
+                                    className="px-3 py-1.5 bg-teal-600 text-white rounded-xl text-xs font-semibold"
+                                  >
+                                    Choose Another Date
+                                  </button>
+                                </div>
+                              );
+                            }
+
+                            return (
+                              <>
+                                <div className="grid grid-cols-3 gap-1.5">
+                                  {slots.map((slot) => (
+                                    <button
+                                      key={slot.time}
+                                      disabled={!slot.available}
+                                      onClick={() => handleSelectTime(slot.time)}
+                                      className={`py-2 px-1.5 rounded-xl text-[11px] font-semibold border transition-all ${
+                                        slot.available
+                                          ? "bg-teal-50/60 hover:bg-teal-600 text-teal-900 hover:text-white border-teal-200"
+                                          : "bg-slate-50 text-slate-300 border-slate-100 line-through cursor-not-allowed"
+                                      }`}
+                                    >
+                                      {slot.time}
+                                    </button>
+                                  ))}
+                                </div>
+                                <p className="text-[10px] text-slate-400 mt-2">
+                                  Showing live slots for {bookingDraft.doctorName}
+                                </p>
+                              </>
+                            );
+                          })()}
+                        </div>
+                      )}
+
+                      {/* STEP 7: Collect Patient Details */}
+                      {msg.widgetType === "step_patient_details" && bookingStep === "patient_details" && (
+                        <div className="w-full max-w-[96%]">
+                          <PatientDetailsForm
+                            bookingData={bookingDraft}
+                            onSubmit={handlePatientDetailsSubmitted}
+                            onCancel={() => {
+                              setBookingStep("idle");
+                              appendMessage({
+                                sender: "bot",
+                                text: "No problem! Your booking request was cancelled. How else can I assist you?",
+                                quickActions: ["Book an Appointment", "Explore Dental Treatments", "Talk to Our Team"]
+                              });
+                            }}
+                          />
+                        </div>
+                      )}
+
+                      {/* STEP 8: Complete Appointment Summary before Confirmation */}
+                      {msg.widgetType === "step_summary" && bookingStep === "summary" && msg.summarySnapshot && (
+                        <div className="mt-2 w-full max-w-[96%] bg-white border border-teal-200 rounded-2xl p-3.5 shadow-sm space-y-2.5">
+                          <div className="text-xs font-bold text-teal-800 border-b border-slate-100 pb-1.5">
+                            Appointment Summary
+                          </div>
+                          <div className="space-y-1 text-[11px] text-slate-700">
+                            <div><strong>Patient Name:</strong> {msg.summarySnapshot.patientName}</div>
+                            <div><strong>Contact Number:</strong> +91-{msg.summarySnapshot.phone}</div>
+                            {msg.summarySnapshot.email && (
+                              <div><strong>Email:</strong> {msg.summarySnapshot.email}</div>
+                            )}
+                            <div><strong>Age / Visit:</strong> {msg.summarySnapshot.ageGroup} ({msg.summarySnapshot.patientType})</div>
+                            <div><strong>Treatment / Consultation:</strong> {msg.summarySnapshot.concern}</div>
+                            <div><strong>Clinic Location:</strong> {msg.summarySnapshot.branchName}</div>
+                            <div><strong>Preferred Dentist:</strong> {msg.summarySnapshot.doctorName}</div>
+                            <div><strong>Appointment Date:</strong> {msg.summarySnapshot.date}</div>
+                            <div><strong>Appointment Time:</strong> {msg.summarySnapshot.time}</div>
+                            {msg.summarySnapshot.notes && (
+                              <div><strong>Notes:</strong> {msg.summarySnapshot.notes}</div>
+                            )}
+                          </div>
+
+                          <div className="flex flex-col gap-1.5 pt-1">
+                            <button
+                              disabled={isSubmittingBooking}
+                              onClick={handleConfirmBooking}
+                              className="w-full py-2.5 px-3 bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white text-xs font-semibold rounded-xl shadow-sm flex items-center justify-center gap-1.5"
+                            >
+                              {isSubmittingBooking ? (
+                                <>
+                                  <RefreshCw className="w-3.5 h-3.5 animate-spin" /> Confirming Slot...
+                                </>
+                              ) : (
+                                <>
+                                  <CheckCircle2 className="w-4 h-4" /> Confirm Appointment
+                                </>
+                              )}
+                            </button>
+                            <div className="grid grid-cols-2 gap-1.5">
+                              <button
+                                disabled={isSubmittingBooking}
+                                onClick={() => {
+                                  setBookingStep("patient_details");
+                                  appendMessage({
+                                    sender: "bot",
+                                    text: "Update your details below:",
+                                    widgetType: "step_patient_details"
+                                  });
+                                }}
+                                className="py-2 px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold rounded-xl flex items-center justify-center gap-1"
+                              >
+                                <Edit3 className="w-3 h-3" /> Edit Details
+                              </button>
+                              <button
+                                disabled={isSubmittingBooking}
+                                onClick={() => {
+                                  setBookingStep("idle");
+                                  appendMessage({
+                                    sender: "bot",
+                                    text: "Booking cancelled. Let me know whenever you'd like to schedule.",
+                                    quickActions: ["Book an Appointment", "Talk to Our Team"]
+                                  });
+                                }}
+                                className="py-2 px-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold rounded-xl"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* STEP 9: Booking Confirmation Card */}
+                      {msg.widgetType === "step_confirmed" && msg.confirmedRecord && (
+                        <div className="mt-2 w-full max-w-[96%] bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3.5 shadow-sm space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800">
+                              <CheckCircle2 className="w-4 h-4 text-emerald-600" /> Booking Confirmed
+                            </span>
+                            <span className="px-2 py-0.5 rounded-md bg-white border border-emerald-200 text-[11px] font-mono font-bold text-emerald-900">
+                              {msg.confirmedRecord.refId}
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-slate-700 space-y-0.5">
+                            <div><strong>Location:</strong> {msg.confirmedRecord.branchName}</div>
+                            <div><strong>Dentist:</strong> {msg.confirmedRecord.doctorName}</div>
+                            <div><strong>Date & Time:</strong> {msg.confirmedRecord.date} at {msg.confirmedRecord.time}</div>
+                            <div><strong>Treatment:</strong> {msg.confirmedRecord.concern}</div>
+                          </div>
+                          <p className="text-[10px] text-emerald-800 pt-1 border-t border-emerald-200/70">
+                            Acknowledgement queued for +91-{msg.confirmedRecord.phone}
+                            {msg.confirmedRecord.email ? ` & ${msg.confirmedRecord.email}` : ""}. You can view, reschedule, or cancel anytime in the <strong>My Bookings</strong> tab.
+                          </p>
+                        </div>
+                      )}
+
+                      {/* Services Explorer Interactive List */}
+                      {msg.widgetType === "services_explorer" && (
+                        <div className="mt-2 w-full max-w-[96%] bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-1.5 max-h-60 overflow-y-auto">
+                          {DENTAL_SERVICES.map((srv) => (
+                            <div key={srv.id} className="p-2 rounded-xl bg-slate-50 border border-slate-200/70">
+                              <div className="flex items-center justify-between">
+                                <span className="text-xs font-bold text-slate-800">{srv.name}</span>
+                                <button
+                                  onClick={() => startBookingFlow(srv.name)}
+                                  className="text-[10px] font-semibold px-2 py-0.5 rounded-lg bg-teal-600 text-white hover:bg-teal-700"
+                                >
+                                  Book
+                                </button>
+                              </div>
+                              <p className="text-[11px] text-slate-600 mt-1">{srv.details}</p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Branches Explorer with Maps & Timings */}
+                      {msg.widgetType === "branches_explorer" && (
+                        <div className="mt-2 w-full max-w-[96%] space-y-2">
+                          {CLINIC_BRANCHES.map((branch) => (
+                            <div key={branch.id} className="p-3 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-1.5">
+                              <div className="flex items-center justify-between">
+                                <span className="text-xs font-bold text-slate-900">{branch.name}</span>
+                                <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                                  {branch.city}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-slate-600">{branch.address}</p>
+                              <p className="text-[11px] text-teal-700 font-medium flex items-center gap-1">
+                                <Clock className="w-3 h-3" /> {branch.timings}
+                              </p>
+                              <div className="flex items-center gap-2 pt-1">
+                                <button
+                                  onClick={() => startBookingFlow("", branch.id)}
+                                  className="flex-1 py-1.5 px-2.5 bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-semibold rounded-xl"
+                                >
+                                  Book Here
+                                </button>
+                                <a
+                                  href={branch.mapUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="py-1.5 px-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold rounded-xl inline-flex items-center gap-1"
+                                >
+                                  Maps <ExternalLink className="w-3 h-3" />
+                                </a>
+                              </div>
+                            </div>
+                          ))}
+                          <p className="text-[10px] text-slate-500 px-1">
+                            Note: Please confirm currently operational branch timings with our front desk at {CLINIC_INFO.phone}.
+                          </p>
+                        </div>
+                      )}
+
+                      {/* Dentists Card */}
+                      {msg.widgetType === "dentists_card" && (
+                        <div className="mt-2 w-full max-w-[96%] space-y-2">
+                          {DENTISTS.map((doc) => (
+                            <div key={doc.id} className="p-3 bg-white border border-slate-200 rounded-2xl shadow-sm space-y-1">
+                              <div className="flex items-center justify-between">
+                                <span className="text-xs font-bold text-slate-900">{doc.name}</span>
+                                <span className="text-[10px] font-semibold text-teal-700">{doc.experience}</span>
+                              </div>
+                              <p className="text-[11px] font-medium text-slate-700">{doc.qualifications}</p>
+                              <p className="text-[11px] text-slate-500">{doc.bio}</p>
+                              <button
+                                onClick={() => startBookingFlow("General Dental Consultation")}
+                                className="mt-1.5 w-full py-1.5 bg-teal-50 hover:bg-teal-600 text-teal-800 hover:text-white text-[11px] font-semibold rounded-xl border border-teal-200 transition-colors"
+                              >
+                                Book Consultation
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Membership Plans Card */}
+                      {msg.widgetType === "membership_cards" && (
+                        <div className="mt-2 w-full max-w-[96%] space-y-2">
+                          {MEMBERSHIP_PLANS.map((plan) => (
+                            <div key={plan.id} className="p-3 bg-white border border-slate-200 rounded-2xl shadow-sm">
+                              <div className="flex items-center justify-between mb-1">
+                                <span className="text-xs font-bold text-slate-900">{plan.name}</span>
+                                <span className="text-xs font-extrabold text-teal-700">{plan.price}</span>
+                              </div>
+                              <p className="text-[10px] text-slate-500 mb-1.5">{plan.audience}</p>
+                              <ul className="text-[11px] text-slate-600 space-y-0.5 list-disc pl-4">
+                                {plan.benefits.map((b, i) => (
+                                  <li key={i}>{b}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          ))}
+                          <button
+                            onClick={() => startBookingFlow("Membership Plan Enquiry")}
+                            className="w-full py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl"
+                          >
+                            Enquire / Book Visit for Membership
+                          </button>
+                        </div>
+                      )}
+
+                      {/* Human Handover Card */}
+                      {msg.widgetType === "human_handover" && (
+                        <div className="mt-2 w-full max-w-[95%] bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2">
+                          <a
+                            href={CLINIC_INFO.phoneHref}
+                            className="w-full py-2 px-3 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-2"
+                          >
+                            <Phone className="w-3.5 h-3.5" /> Call Clinic Desk: {CLINIC_INFO.phone}
+                          </a>
+                          <a
+                            href={`https://wa.me/919654440140?text=${encodeURIComponent(
+                              "Hello City Dental Centre, I would like assistance with a dental enquiry."
+                            )}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl flex items-center justify-center gap-2"
+                          >
+                            Chat on WhatsApp <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                          <a
+                            href={`mailto:${CLINIC_INFO.email}`}
+                            className="w-full py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl flex items-center justify-center gap-2"
+                          >
+                            <Mail className="w-3.5 h-3.5" /> {CLINIC_INFO.email}
+                          </a>
+                        </div>
+                      )}
+
+                      {/* Contextual Follow-Up Quick Actions */}
+                      {msg.quickActions && msg.quickActions.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 mt-2 max-w-[95%]">
+                          {msg.quickActions.map((qa) => (
+                            <button
+                              key={qa}
+                              onClick={() => handleQuickAction(qa)}
+                              className="px-2.5 py-1.5 rounded-xl bg-white hover:bg-teal-50 text-teal-800 border border-teal-200 text-[11px] font-medium transition-colors shadow-2xs"
+                            >
+                              {qa}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+
+                      <span className="text-[10px] text-slate-400 mt-1 px-1">{msg.timestamp}</span>
+                    </div>
+                  ))}
+
+                  {isTyping && (
+                    <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 w-fit shadow-xs">
+                      <span className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-bounce" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-bounce [animation-delay:150ms]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-bounce [animation-delay:300ms]" />
+                    </div>
+                  )}
+
+                  <div ref={chatEndRef} />
+                </div>
+
+                {/* Chat Input Bar */}
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    processFreeTextMessage(inputText);
+                  }}
+                  className="p-2.5 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0"
+                >
+                  <input
+                    type="text"
+                    value={inputText}
+                    onChange={(e) => setInputText(e.target.value)}
+                    placeholder="Ask in English or Hindi (e.g., Mere daant mein dard hai)..."
+                    className="flex-1 px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!inputText.trim() || isTyping}
+                    aria-label="Send message"
+                    className="p-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-40 text-white transition-colors shrink-0"
+                  >
+                    <Send className="w-4 h-4" />
+                  </button>
+                </form>
+              </>
+            )}
+
+            {/* ================================================================
+                TAB 2: MANAGE, RESCHEDULE & CANCEL APPOINTMENTS
+               ================================================================ */}
+            {activeTab === "bookings" && (
+              <div className="flex-1 overflow-y-auto p-4 bg-slate-50 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                    Appointments & Rescheduling
+                  </h3>
+                  <button
+                    onClick={() => startBookingFlow()}
+                    className="px-2.5 py-1 bg-teal-600 text-white text-[11px] font-semibold rounded-lg"
+                  >
+                    + New Booking
+                  </button>
+                </div>
+
+                <div className="bg-white p-2.5 rounded-xl border border-slate-200">
+                  <input
+                    type="text"
+                    value={lookupQuery}
+                    onChange={(e) => {
+                      setLookupQuery(e.target.value);
+                      setLookupError("");
+                    }}
+                    placeholder="Filter by Booking Ref (CDC-...) or Mobile..."
+                    className="w-full px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  />
+                </div>
+
+                {bookings
+                  .filter(
+                    (b) =>
+                      !lookupQuery.trim() ||
+                      b.refId.toLowerCase().includes(lookupQuery.toLowerCase()) ||
+                      b.phone.includes(lookupQuery.trim())
+                  )
+                  .map((b) => (
+                    <div
+                      key={b.refId}
+                      className="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs space-y-2"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-xs font-bold text-slate-900">{b.refId}</span>
+                        <span
+                          className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                            b.status === "Confirmed"
+                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                              : "bg-rose-50 text-rose-700 border border-rose-200"
+                          }`}
+                        >
+                          {b.status}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-slate-600 space-y-0.5">
+                        <div><strong>Patient:</strong> {b.patientName} (+91-{b.phone})</div>
+                        <div><strong>Treatment:</strong> {b.concern}</div>
+                        <div><strong>Clinic:</strong> {b.branchName}</div>
+                        <div><strong>Dentist:</strong> {b.doctorName}</div>
+                        <div><strong>When:</strong> {b.date} • {b.time}</div>
+                      </div>
+                      {b.status === "Confirmed" && (
+                        <div className="flex items-center gap-2 pt-1.5 border-t border-slate-100">
+                          <button
+                            onClick={() => handleStartReschedule(b)}
+                            className="flex-1 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-800 text-[11px] font-semibold rounded-xl"
+                          >
+                            Reschedule
+                          </button>
+                          <button
+                            onClick={() => handleCancelBooking(b.refId)}
+                            className="py-1.5 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold rounded-xl"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+              </div>
+            )}
+
+            {/* ================================================================
+                TAB 3: PRODUCTION DEPLOYMENT & INTEGRATION CHECKLIST
+               ================================================================ */}
+            {activeTab === "integration" && (
+              <div className="flex-1 overflow-y-auto p-4 bg-slate-50 space-y-3 text-xs text-slate-700">
+                <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-amber-900">
+                  <div className="font-bold flex items-center gap-1.5 mb-1">
+                    <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                    Pre-Launch Clinic Verification Checklist
+                  </div>
+                  <p className="text-[11px] leading-relaxed">
+                    Before publishing to <strong>citydentalcentre.co</strong>, confirm the following clinic credentials and operational items:
+                  </p>
+                </div>
+
+                <div className="bg-white border border-slate-200 rounded-2xl p-3 space-y-2">
+                  <h4 className="font-bold text-slate-900">1. Operational Branch & Roster Audit</h4>
+                  <p className="text-[11px] text-slate-600">
+                    Verify exact street addresses, active status, and doctor shift days across Sector 61, 110, 36, 49 (Noida), Crossing Republik (Ghaziabad), and Mayur Vihar Phase 1 (Delhi).
+                  </p>
+                </div>
+
+                <div className="bg-white border border-slate-200 rounded-2xl p-3 space-y-2">
+                  <h4 className="font-bold text-slate-900">2. Live Scheduling & CRM Webhook</h4>
+                  <p className="text-[11px] text-slate-600">
+                    Bind the booking confirmation payload to your Clinic Management Software / Google Calendar API so slots sync two-way in real time.
+                  </p>
+                </div>
+
+                <div className="bg-white border border-slate-200 rounded-2xl p-3 space-y-2">
+                  <h4 className="font-bold text-slate-900">3. Automated Notifications & Privacy</h4>
+                  <p className="text-[11px] text-slate-600">
+                    Connect WhatsApp Business API (Interakt / Wati / Twilio) & SMTP email to dispatch instant confirmations to patients and alerts to <strong>{CLINIC_INFO.email}</strong>.
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Floating Launcher Button */}
+        <button
+          onClick={() => setIsOpen((prev) => !prev)}
+          aria-label="Toggle City Dental Centre AI Chatbot"
+          className="group flex items-center gap-2.5 bg-gradient-to-r from-teal-600 to-sky-700 hover:from-teal-700 hover:to-sky-800 text-white px-4 py-3.5 rounded-full shadow-xl hover:shadow-2xl transition-all"
+        >
+          {isOpen ? (
+            <X className="w-6 h-6" />
+          ) : (
+            <>
+              <MessageCircle className="w-6 h-6" />
+              <span className="text-xs sm:text-sm font-bold pr-1">Book Dental Visit</span>
+            </>
+          )}
+        </button>
+      </div>
+    </div>
+  );
+}
